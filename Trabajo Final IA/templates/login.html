@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Iniciar Sesión</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: #f0f2f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .login-container {
+      background: white;
+      padding: 40px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 400px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+    }
+
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 10px;
+      background: #1877f2;
+      color: white;
+    }
+
+    .register-link {
+      text-align: center;
+      margin-top: 15px;
+      display: block;
+    }
+
+    .register-link a {
+      color: #1877f2;
+      text-decoration: none;
+    }
+
+    .register-link a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <h2>Iniciar Sesión</h2>
+    <div class="input-group">
+      <input type="email" id="email" placeholder="Correo electrónico" required />
+    </div>
+    <div class="input-group">
+      <input type="password" id="password" placeholder="Contraseña" required />
+    </div>
+    <button id="btn-submit">Iniciar sesión</button>
+    <p class="register-link">
+      ¿No tienes cuenta? <a href="/register">Regístrate</a>
+    </p>
+  </div>
+
+  <script>
+    document.getElementById('btn-submit').addEventListener('click', (e) => {
+      e.preventDefault(); // Evita el comportamiento por defecto
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      // Validación básica
+      if (!email || !email.includes('@')) {
+        alert('Por favor ingresa un correo válido.');
+        return;
+      }
+      if (!password || password.length < 6) {
+        alert('La contraseña debe tener al menos 6 caracteres.');
+        return;
+      }
+
+      // Enviar al backend
+      fetch('/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          alert(`¡${data.message}!`);
+          // ✅ Redirección a Astrokids.html tras login exitoso
+          window.location.href = "/AstroKids";
+        } else {
+          alert(`Error: ${data.error || 'Credenciales incorrectas'}`);
+        }
+      })
+      .catch(err => {
+        console.error('Error de red:', err);
+        alert('No se pudo conectar con el servidor. ¿Está corriendo Flask?');
+      });
+    });
+  </script>
+</body>
+</html>

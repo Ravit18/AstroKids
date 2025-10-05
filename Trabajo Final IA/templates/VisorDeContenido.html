@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astro Kids - Aprende sobre el Cosmos</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d1a2f; /* Fondo oscuro espacial */
+        }
+        .card {
+            @apply bg-white p-6 rounded-2xl shadow-xl transition duration-300 hover:shadow-2xl;
+        }
+        .quiz-option {
+            @apply p-3 w-full text-left rounded-lg border-2 border-indigo-300 bg-white text-gray-800 font-semibold hover:bg-indigo-100 transition duration-200 cursor-pointer;
+        }
+        .quiz-option.correct {
+            @apply bg-green-500 border-green-700 text-white hover:bg-green-600;
+        }
+        .quiz-option.incorrect {
+            @apply bg-red-500 border-red-700 text-white hover:bg-red-600;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+
+    <!-- Header / Navegación -->
+    <header class="max-w-6xl mx-auto mb-8 flex justify-between items-center p-4 bg-indigo-700 rounded-xl shadow-lg">
+        <h1 class="text-3xl font-extrabold text-white">Astro Kids 🪐</h1>
+        <button onclick="alert('Ir a la Lista de Contenidos / Home')" class="text-white bg-indigo-500 hover:bg-indigo-600 px-4 py-2 rounded-lg font-semibold transition">
+            Lista de Contenidos
+        </button>
+    </header>
+
+    <main class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Columna Principal: Contenido y Multimedia -->
+        <div class="lg:col-span-2 space-y-8">
+            
+            <!-- 1. Visor de Contenido (Tabla Contenidos) -->
+            <section id="content-viewer" class="card">
+                <h2 id="content-title" class="text-4xl font-extrabold text-indigo-800 mb-2">Cargando Contenido...</h2>
+                <div class="flex items-center text-sm text-gray-500 mb-6 border-b pb-4">
+                    <span id="content-category" class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full font-medium mr-3">Categoría: Planetas Rocosos</span>
+                    <span id="content-level" class="text-lg font-semibold">Nivel: Básico</span>
+                </div>
+                
+                <p id="content-text" class="text-gray-700 leading-relaxed text-lg">
+                    Cargando la descripción educativa de la base de datos...
+                </p>
+                
+                <!-- Placeholder para Glosario -->
+                <div class="mt-6 p-4 bg-yellow-50 border-l-4 border-yellow-400 text-yellow-800 rounded-md text-sm">
+                    💡 Las palabras clave como **'Órbita'** o **'Núcleo'** se cargarían aquí desde la tabla `Glosario` para facilitar el aprendizaje.
+                </div>
+            </section>
+
+            <!-- 2. Visor de Multimedia (Tabla Multimedia) -->
+            <section id="media-viewer" class="card bg-gray-900 p-0 overflow-hidden">
+                <div id="media-container" class="w-full aspect-video flex items-center justify-center bg-gray-800">
+                    <!-- Aquí se cargaría la imagen, video o modelo 3D según la Ruta de la tabla Multimedia -->
+                    <svg class="w-24 h-24 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L14 16m-2-8l-2 2"></path></svg>
+                    <div id="media-overlay" class="absolute text-white text-center">
+                        <p class="text-xl font-bold" id="media-description">Cargando recurso multimedia (Imagen/Video) de la ruta SQL...</p>
+                        <p class="text-sm opacity-70 mt-1">Simulación: Se cargaría la URL de la tabla `Multimedia`.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Columna Derecha: Quiz -->
+        <div class="lg:col-span-1">
+            <section id="quiz-section" class="card bg-indigo-50 space-y-6 sticky top-8">
+                <h3 class="text-2xl font-bold text-indigo-800 border-b pb-3">¡Pon a prueba tu conocimiento!</h3>
+                
+                <!-- Pregunta del Quiz (Tabla Quizzes) -->
+                <p id="quiz-question" class="text-xl font-semibold text-gray-700">
+                    Cargando la pregunta del Quiz asociada al contenido...
+                </p>
+
+                <!-- Opciones de Respuesta -->
+                <div id="quiz-options" class="space-y-3">
+                    <button class="quiz-option" data-answer="A">A) Opción A (Cargada desde SQL)</button>
+                    <button class="quiz-option" data-answer="B">B) Opción B (Cargada desde SQL)</button>
+                    <button class="quiz-option" data-answer="C">C) Opción C (Cargada desde SQL)</button>
+                    <button class="quiz-option" data-answer="D">D) Opción D (Cargada desde SQL)</button>
+                </div>
+
+                <div id="quiz-result" class="text-center font-bold text-lg pt-4 hidden"></div>
+
+                <button id="next-button" onclick="loadNewContent()" class="w-full bg-green-600 text-white font-bold py-3 rounded-lg mt-4 hidden hover:bg-green-700 transition">
+                    Siguiente Contenido
+                </button>
+            </section>
+        </div>
+
+    </main>
+
+    <script>
+        const contentId = 123; // Simulación: ID del Contenido que el niño seleccionó.
+
+        // Simulación de los datos obtenidos de la API (Tu SQL Server)
+        const mockData = {
+            // Datos de la tabla Contenidos (ID=123)
+            content: {
+                title: "El Gigante Júpiter: Un Mundo Gaseoso",
+                text: "Júpiter es el planeta más grande del sistema solar. Es tan masivo que todos los demás planetas cabrían dentro de él. Está compuesto principalmente de hidrógeno y helio. Su característica más famosa es la Gran Mancha Roja, una tormenta gigante más grande que la Tierra.",
+                level: "Intermedio",
+                category: "Gigantes Gaseosos",
+            },
+            // Datos de la tabla Multimedia
+            media: {
+                type: "Imagen",
+                route: "https://placehold.co/800x450/1C2D4A/FFFFFF?text=IMAGEN+DE+J%C3%9APITER", 
+                description: "Representación artística de la Gran Mancha Roja en Júpiter."
+            },
+            // Datos de la tabla Quizzes (ID_Pregunta asociado)
+            quiz: {
+                question: "¿Cuál es el planeta más grande de nuestro sistema solar?",
+                optionA: "Saturno",
+                optionB: "Marte",
+                optionC: "Júpiter",
+                optionD: "Urano",
+                correctAnswer: "C" // Coincide con el campo RespuestaCorrecta de tu tabla Quizzes
+            }
+        };
+
+        let quizAnswered = false;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Inicializar la vista cargando los datos simulados
+            loadContentData(mockData);
+            
+            // Asignar manejadores de eventos al quiz
+            document.querySelectorAll('#quiz-options .quiz-option').forEach(button => {
+                button.addEventListener('click', handleQuizAttempt);
+            });
+        });
+
+        // 1. FUNCIÓN PARA CARGAR LOS DATOS EN LA INTERFAZ
+        function loadContentData(data) {
+            // Carga de Contenido (Tabla Contenidos)
+            document.getElementById('content-title').textContent = data.content.title;
+            document.getElementById('content-text').textContent = data.content.text;
+            document.getElementById('content-category').textContent = `Categoría: ${data.content.category}`;
+            document.getElementById('content-level').textContent = `Nivel: ${data.content.level}`;
+
+            // Carga de Multimedia (Tabla Multimedia)
+            const mediaContainer = document.getElementById('media-container');
+            const mediaOverlay = document.getElementById('media-overlay');
+            mediaContainer.innerHTML = ''; // Limpiar el contenedor
+            mediaOverlay.querySelector('p').textContent = data.media.description;
+
+            if (data.media.type === 'Imagen' && data.media.route) {
+                const img = document.createElement('img');
+                img.src = data.media.route;
+                img.alt = data.media.description;
+                img.className = 'w-full h-auto object-cover rounded-none';
+                mediaContainer.appendChild(img);
+                mediaOverlay.classList.add('hidden'); // Ocultar si hay imagen
+            } else if (data.media.type === 'Video' && data.media.route) {
+                // Para videos, podrías incrustar un iframe o un elemento <video>
+                mediaContainer.innerHTML = `<iframe src="${data.media.route}" class="w-full h-full" frameborder="0" allowfullscreen></iframe>`;
+                mediaOverlay.classList.add('hidden');
+            } else {
+                // Mostrar overlay si no hay ruta o es otro tipo (Modelo 3D)
+                mediaContainer.appendChild(mediaOverlay);
+                mediaOverlay.classList.remove('hidden'); 
+            }
+
+            // Carga del Quiz (Tabla Quizzes)
+            document.getElementById('quiz-question').textContent = data.quiz.question;
+            const optionButtons = document.querySelectorAll('#quiz-options .quiz-option');
+            
+            optionButtons[0].textContent = `A) ${data.quiz.optionA}`;
+            optionButtons[1].textContent = `B) ${data.quiz.optionB}`;
+            optionButtons[2].textContent = `C) ${data.quiz.optionC}`;
+            optionButtons[3].textContent = `D) ${data.quiz.optionD}`;
+            
+            optionButtons.forEach(btn => {
+                btn.correctAnswer = data.quiz.correctAnswer;
+                btn.disabled = false;
+                btn.classList.remove('correct', 'incorrect');
+            });
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.getElementById('next-button').classList.add('hidden');
+            quizAnswered = false;
+        }
+
+        // 2. FUNCIÓN PARA MANEJAR EL INTENTO DE QUIZ
+        function handleQuizAttempt(event) {
+            if (quizAnswered) return; // Evitar múltiples clics
+
+            const selectedButton = event.currentTarget;
+            const selectedAnswer = selectedButton.getAttribute('data-answer');
+            const correctAnswer = selectedButton.correctAnswer;
+            const resultElement = document.getElementById('quiz-result');
+
+            quizAnswered = true; // Bloquear más intentos
+
+            // Marcar todas las opciones como deshabilitadas
+            document.querySelectorAll('#quiz-options .quiz-option').forEach(btn => {
+                btn.disabled = true;
+                if (btn.getAttribute('data-answer') === correctAnswer) {
+                    btn.classList.add('correct');
+                }
+            });
+
+            if (selectedAnswer === correctAnswer) {
+                selectedButton.classList.add('correct');
+                resultElement.textContent = "¡Respuesta Correcta! ¡Ganaste 10 Puntos!";
+                resultElement.classList.remove('text-red-600', 'hidden');
+                resultElement.classList.add('text-green-600', 'block');
+                
+                // Aquí iría el fetch/API para:
+                // 1. Actualizar la tabla Progreso (ID_Usuario, ID_Pregunta, Puntaje=10)
+                // 2. Verificar Logros
+                console.log('API Call: Guardar Progreso (Puntaje: 10)');
+
+            } else {
+                selectedButton.classList.add('incorrect');
+                resultElement.textContent = "Respuesta Incorrecta. Inténtalo de nuevo con otro contenido.";
+                resultElement.classList.remove('text-green-600', 'hidden');
+                resultElement.classList.add('text-red-600', 'block');
+                
+                // Aquí iría el fetch/API para:
+                // 1. Actualizar la tabla Progreso (ID_Usuario, ID_Pregunta, Puntaje=0)
+                console.log('API Call: Guardar Progreso (Puntaje: 0)');
+            }
+            
+            document.getElementById('next-button').classList.remove('hidden');
+        }
+
+        // 3. FUNCIÓN DE SIMULACIÓN PARA CARGAR OTRO CONTENIDO
+        function loadNewContent() {
+            // En una aplicación real, esto cargaría otro ID_Contenido de tu SQL Server
+            alert("Simulación: Se cargaría un nuevo contenido desde la base de datos.");
+            // Recargar la página o cargar nuevos mockData.
+        }
+    </script>
+</body>
+</html>

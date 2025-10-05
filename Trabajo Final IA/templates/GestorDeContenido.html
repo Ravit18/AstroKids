@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astro Kids - Gestión de Contenido SQL</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; 
+        }
+        .input-style {
+            @apply w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150;
+        }
+        .section-header {
+            @apply text-xl font-bold text-blue-700 mt-8 mb-4 border-b pb-2 flex items-center;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+
+    <!-- Encabezado del Gestor -->
+    <header class="text-center mb-8 bg-blue-600 text-white p-6 rounded-xl shadow-lg">
+        <h1 class="text-4xl font-extrabold tracking-tight mb-1">
+            Portal de Gestión de Material (Maestro/Admin)
+        </h1>
+        <p class="text-xl opacity-90">Crea contenido educativo asociado a Quizzes y Multimedia.</p>
+    </header>
+
+    <main class="max-w-5xl mx-auto bg-white shadow-2xl rounded-3xl p-6 md:p-10">
+        
+        <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b pb-3">Formulario Único de Creación</h2>
+
+        <form id="content-form" class="space-y-8">
+            
+            <!-- SECCIÓN 1: TABLA CONTENIDOS -->
+            <section class="border p-6 rounded-xl shadow-inner bg-blue-50 space-y-4">
+                <h3 class="section-header">
+                    <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13c-2.028 0-3.992.83-5.385 2.215C5.228 9.58 4.75 11.233 4.75 13c0 2.233.725 4.398 2.053 6.062a7.994 7.994 0 0010.394 0C18.525 17.398 19.25 15.233 19.25 13c0-1.767-.478-3.41-1.365-4.532C15.992 7.083 14.028 6.253 12 6.253z"></path></svg>
+                    1. Contenido Principal (Tabla `Contenidos`)
+                </h3>
+
+                <!-- Título y Nivel -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="md:col-span-2">
+                        <label for="content-title" class="block text-sm font-medium text-gray-700 mb-1">Título del Contenido (Ej: La vida en Marte)</label>
+                        <input type="text" id="content-title" required class="input-style" placeholder="Título que verán los niños.">
+                    </div>
+                    <div>
+                        <label for="content-level" class="block text-sm font-medium text-gray-700 mb-1">Nivel</label>
+                        <select id="content-level" required class="input-style bg-white">
+                            <option value="Basico" selected>Básico</option>
+                            <option value="Intermedio">Intermedio</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Categoría (Simulada, depende de la tabla Categorias) -->
+                <div>
+                    <label for="content-category" class="block text-sm font-medium text-gray-700 mb-1">Categoría (Tabla `Categorias`)</label>
+                    <select id="content-category" required class="input-style bg-white">
+                        <!-- En una app real, estas opciones se cargarían desde la tabla Categorias -->
+                        <option value="1">Planetas Rocosos</option>
+                        <option value="2">Gigantes Gaseosos</option>
+                        <option value="3">Estrellas y Galaxias</option>
+                        <option value="4">Fenómenos Astronómicos</option>
+                    </select>
+                </div>
+
+                <!-- Texto/Descripción -->
+                <div>
+                    <label for="content-text" class="block text-sm font-medium text-gray-700 mb-1">Texto Educativo (Texto, MAX)</label>
+                    <textarea id="content-text" required rows="6" class="input-style resize-none" style="width:100%;" placeholder="Escribe el cuerpo completo del texto educativo, explicando el tema en detalle..."></textarea>
+                </div>
+            </section>
+
+
+            <!-- SECCIÓN 2: TABLA MULTIMEDIA -->
+            <section class="border p-6 rounded-xl shadow-inner bg-green-50 space-y-4">
+                <h3 class="section-header text-green-700">
+                    <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L14 16m-2-8l-2 2"></path></svg>
+                    2. Archivo Multimedia (Tabla `Multimedia`)
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label for="media-type" class="block text-sm font-medium text-gray-700 mb-1">Tipo</label>
+                        <select id="media-type" class="input-style bg-white">
+                            <option value="Imagen">Imagen</option>
+                            <option value="Video">Video</option>
+                            <option value="Modelo3D">Modelo 3D (Ej: Sketchfab link)</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label for="media-url" class="block text-sm font-medium text-gray-700 mb-1">Ruta (URL del Archivo)</label>
+                        <input type="url" id="media-url" class="input-style" placeholder="Ej: https://miservidor.com/multimedia/jupiter.mp4">
+                    </div>
+                </div>
+                <div>
+                    <label for="media-description" class="block text-sm font-medium text-gray-700 mb-1">Descripción de la Multimedia</label>
+                    <input type="text" id="media-description" class="input-style" placeholder="Texto alternativo o pie de foto.">
+                </div>
+            </section>
+
+            <!-- SECCIÓN 3: TABLA QUIZZES -->
+            <section class="border p-6 rounded-xl shadow-inner bg-yellow-50 space-y-4">
+                <h3 class="section-header text-yellow-700">
+                    <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6M4 21h16a2 2 0 002-2V7a2 2 0 00-2-2H4a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    3. Quiz Asociado (Tabla `Quizzes`)
+                </h3>
+                
+                <div>
+                    <label for="quiz-question" class="block text-sm font-medium text-gray-700 mb-1">Pregunta del Quiz</label>
+                    <input type="text" id="quiz-question" class="input-style" placeholder="Escribe la pregunta sobre el contenido recién creado.">
+                </div>
+
+                <!-- Opciones A y B -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="option-a" class="block text-sm font-medium text-gray-700 mb-1">A) Opción A</label>
+                        <input type="text" id="option-a" class="input-style" placeholder="Opción A">
+                    </div>
+                    <div>
+                        <label for="option-b" class="block text-sm font-medium text-gray-700 mb-1">B) Opción B</label>
+                        <input type="text" id="option-b" class="input-style" placeholder="Opción B">
+                    </div>
+                </div>
+
+                <!-- Opciones C y D -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="option-c" class="block text-sm font-medium text-gray-700 mb-1">C) Opción C</label>
+                        <input type="text" id="option-c" class="input-style" placeholder="Opción C">
+                    </div>
+                    <div>
+                        <label for="option-d" class="block text-sm font-medium text-gray-700 mb-1">D) Opción D</label>
+                        <input type="text" id="option-d" class="input-style" placeholder="Opción D">
+                    </div>
+                </div>
+
+                <!-- Respuesta Correcta -->
+                <div>
+                    <label for="correct-answer" class="block text-sm font-medium text-gray-700 mb-1">Respuesta Correcta</label>
+                    <select id="correct-answer" class="input-style bg-white">
+                        <option value="" disabled selected>Selecciona la respuesta correcta</option>
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                        <option value="D">D</option>
+                    </select>
+                </div>
+            </section>
+            
+            <!-- Botón de Envío -->
+            <div class="pt-6">
+                <button type="submit" class="w-full bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-3 px-4 rounded-xl shadow-lg transition duration-300 transform hover:scale-[1.01]">
+                    GUARDAR TODO EL MATERIAL (Contenido + Multimedia + Quiz)
+                </button>
+            </div>
+            
+            <!-- Mensaje de Estado (Simulado) -->
+            <div id="status-message" class="text-center mt-4 text-lg hidden"></div>
+
+        </form>
+        <p class="text-center text-sm text-gray-500 mt-8">Este formulario mapea datos a las tablas: **Contenidos**, **Multimedia** y **Quizzes**.</p>
+    </main>
+
+    <script>
+        document.getElementById('content-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            // ==========================================================
+            // 1. DATA PARA TABLA 'Contenidos'
+            // ==========================================================
+            const contentData = {
+                Titulo: document.getElementById('content-title').value,
+                Texto: document.getElementById('content-text').value,
+                Nivel: document.getElementById('content-level').value,
+                ID_Categoria: parseInt(document.getElementById('content-category').value), // FK a Categorias
+                // Otros campos necesarios: FechaPublicacion (DEFAULT), Usuario_ID_FK (del maestro logueado)
+            };
+            
+            // ==========================================================
+            // 2. DATA PARA TABLA 'Multimedia'
+            //    Solo se incluirá si se proporciona una URL.
+            // ==========================================================
+            const mediaUrl = document.getElementById('media-url').value;
+            let mediaData = null;
+
+            if (mediaUrl) {
+                mediaData = {
+                    Tipo: document.getElementById('media-type').value,
+                    Ruta: mediaUrl,
+                    Descripcion: document.getElementById('media-description').value,
+                    // ID_Contenido: Clave foránea que se obtiene después de insertar contentData.
+                };
+            }
+
+            // ==========================================================
+            // 3. DATA PARA TABLA 'Quizzes'
+            //    Solo se incluye si se proporciona una pregunta y la respuesta correcta.
+            // ==========================================================
+            const quizQuestion = document.getElementById('quiz-question').value;
+            const correctAnswer = document.getElementById('correct-answer').value;
+            let quizData = null;
+
+            if (quizQuestion && correctAnswer) {
+                quizData = {
+                    Pregunta: quizQuestion,
+                    OpcionA: document.getElementById('option-a').value,
+                    OpcionB: document.getElementById('option-b').value,
+                    OpcionC: document.getElementById('option-c').value,
+                    OpcionD: document.getElementById('option-d').value,
+                    RespuestaCorrecta: correctAnswer, // 'A', 'B', 'C', o 'D'
+                    ID_Categoria: parseInt(document.getElementById('content-category').value), // FK a Categorias
+                    // ID_Contenido: Clave foránea (opcional, si decides ligar el quiz al contenido)
+                };
+                
+                // NOTA: Tu tabla Quizzes usa ID_Categoria, no ID_Contenido directamente. 
+                // Asegúrate de que tu backend lo maneje correctamente.
+            }
+
+
+            console.log('--- ESTRUCTURA DE ENVÍO AL BACKEND ---');
+            console.log('1. Contenido:', contentData);
+            if (mediaData) console.log('2. Multimedia:', mediaData);
+            if (quizData) console.log('3. Quiz:', quizData);
+            
+            // --- Lógica del Backend ---
+            // 1. POST /api/contenidos con contentData -> Retorna ID_Contenido.
+            // 2. POST /api/multimedia con mediaData + ID_Contenido.
+            // 3. POST /api/quizzes con quizData (y ID_Contenido si lo modificas).
+           
+            showMessage('¡El contenido completo ha sido estructurado y enviado al backend para su inserción en SQL Server!', 'text-green-600');
+            this.reset();
+        });
+
+        function showMessage(message, colorClass) {
+            const statusElement = document.getElementById('status-message');
+            statusElement.textContent = message;
+            statusElement.className = `text-center mt-4 text-lg ${colorClass} font-semibold block`;
+            setTimeout(() => {
+                statusElement.classList.add('hidden');
+            }, 7000); 
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AstroKids | Aprende Astronomía Jugando</title>
+  
+  <!-- Fuentes modernas -->
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Fredoka', sans-serif;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      color: #fff;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Fondo con estrellas sutiles */
+    body::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        radial-gradient(white, rgba(255,255,255,.2) 1px, transparent 2px),
+        radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 2px);
+      background-size: 80px 80px, 100px 100px;
+      background-position: 0 0, 50px 50px;
+      opacity: 0.3;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    header {
+      text-align: center;
+      padding: 2rem 1rem;
+      background: rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(8px);
+    }
+
+    h1 {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 2.8rem;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(to right, #ffcc00, #ff6b6b, #4ecdc4);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: glow 2s infinite alternate;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 5px #fff, 0 0 10px #ffcc00; }
+      to { text-shadow: 0 0 10px #fff, 0 0 20px #ffcc00, 0 0 30px #ff9900; }
+    }
+
+    header p {
+      font-size: 1.2rem;
+      opacity: 0.9;
+    }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 1rem;
+      background: rgba(0, 10, 30, 0.6);
+      backdrop-filter: blur(6px);
+    }
+
+    nav a {
+      text-decoration: none;
+      color: white;
+      background: rgba(255, 204, 0, 0.2);
+      padding: 0.7rem 1.4rem;
+      border-radius: 50px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+    }
+
+    nav a:hover {
+      background: rgba(255, 204, 0, 0.4);
+      transform: translateY(-3px);
+      border-color: #ffcc00;
+      box-shadow: 0 6px 12px rgba(255, 204, 0, 0.3);
+    }
+
+    main {
+      padding: 2rem 1rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 2rem;
+      text-align: center;
+      transition: transform 0.4s, box-shadow 0.4s;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .card h2 {
+      font-size: 1.8rem;
+      margin-bottom: 1rem;
+      color: #ffcc00;
+    }
+
+    .card p {
+      font-size: 1.1rem;
+      line-height: 1.6;
+      opacity: 0.95;
+    }
+
+    .icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    /* Botón flotante moderno */
+    #chatbot-btn {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      width: 70px;
+      height: 70px;
+      background: linear-gradient(135deg, #ff6b6b, #ffcc00);
+      border: none;
+      border-radius: 50%;
+      color: white;
+      font-size: 28px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(255, 107, 107, 0.5);
+      z-index: 1000;
+      transition: all 0.3s ease, transform 0.2s;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7); }
+      70% { box-shadow: 0 0 0 15px rgba(255, 107, 107, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0); }
+    }
+
+    #chatbot-btn:hover {
+      transform: scale(1.1) rotate(10deg);
+    }
+
+    /* Chatbot popup */
+    #chatbot {
+      position: fixed;
+      bottom: 110px;
+      right: 25px;
+      width: 320px;
+      background: white;
+      color: #222;
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      display: none;
+      z-index: 999;
+      font-family: 'Fredoka', sans-serif;
+      border: 2px solid #ffcc00;
+    }
+
+    #chatbot h3 {
+      color: #ff6b6b;
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #close-chat {
+      float: right;
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: #ff3333;
+      font-weight: bold;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      opacity: 0.7;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 2.2rem; }
+      .cards { gap: 1.2rem; }
+      #chatbot { width: 280px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🚀 AstroKids</h1>
+    <p>Aprende astronomía jugando, ¡como un verdadero astronauta!</p>
+  </header>
+
+  <nav>
+    <a href="#cursos">📚 Cursos</a>
+    <a href="#juegos">🎮 Juegos</a>
+    <a href="#curiosidades">❓ Curiosidades</a>
+    <a href="#galeria">📸 Galería</a>
+  </nav>
+
+  <main>
+    <div class="cards">
+      <div class="card" id="cursos">
+        <span class="icon">📚</span>
+        <h2>Cursos</h2>
+        <p>Aprende sobre planetas, estrellas y galaxias con lecciones fáciles y divertidas.</p>
+      </div>
+
+      <div class="card" id="juegos">
+        <span class="icon">🎮</span>
+        <h2>Juegos</h2>
+        <p>Ordena los planetas, construye cohetes y descubre constelaciones jugando.</p>
+      </div>
+
+      <div class="card" id="curiosidades">
+        <span class="icon">✨</span>
+        <h2>Curiosidades</h2>
+        <p>¿Sabías que Saturno podría flotar en agua? ¡Descubre datos asombrosos!</p>
+      </div>
+
+      <div class="card" id="galeria">
+        <span class="icon">🔭</span>
+        <h2>Galería</h2>
+        <p>Fotos reales del espacio: nebulosas, eclipses, auroras y más.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Botón flotante del chatbot -->
+  <button id="chatbot-btn" title="¿Tienes dudas? ¡Pregúntame!">💬</button>
+
+  <!-- Ventana del chatbot -->
+  <div id="chatbot">
+    <button id="close-chat">✖</button>
+    <h3>🤖 AstroBot</h3>
+    <div id="chat-messages" style="max-height:200px; overflow-y:auto; margin-bottom:10px; background:#f7f7f7; padding:10px; border-radius:10px;">
+      <p><strong>AstroBot:</strong> ¡Hola, explorador del espacio! 🌌 Pregúntame lo que quieras.</p>
+    </div>
+    <input type="text" id="user-message" placeholder="Escribe tu pregunta..." style="width:75%; padding:8px; border-radius:10px; border:1px solid #ccc;">
+    <button id="send-btn" style="padding:8px 12px; border:none; border-radius:10px; background:#ffcc00; cursor:pointer;">Enviar</button>
+  </div>
+
+
+  <footer>
+    <p>✨ Proyecto educativo de astronomía para niños | Hecho con ❤️ y estrellas</p>
+  </footer>
+
+  <script>
+const chatBtn = document.getElementById('chatbot-btn');
+const chatBox = document.getElementById('chatbot');
+const closeBtn = document.getElementById('close-chat');
+const sendBtn = document.getElementById('send-btn');
+const userMessage = document.getElementById('user-message');
+const chatMessages = document.getElementById('chat-messages');
+
+chatBtn.addEventListener('click', () => {
+  chatBox.style.display = chatBox.style.display === 'block' ? 'none' : 'block';
+});
+
+closeBtn.addEventListener('click', () => {
+  chatBox.style.display = 'none';
+});
+
+sendBtn.addEventListener('click', sendMessage);
+userMessage.addEventListener('keypress', function(e) {
+  if (e.key === 'Enter') sendMessage();
+});
+
+async function sendMessage() {
+  const mensaje = userMessage.value.trim();
+  if (!mensaje) return;
+
+  // Mostrar el mensaje del usuario en pantalla
+  chatMessages.innerHTML += `<p><strong>Tú:</strong> ${mensaje}</p>`;
+  userMessage.value = "";
+
+  // Llamar al backend Flask
+  try {
+    const res = await fetch("/chatbot", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ message: mensaje })
+    });
+    const data = await res.json();
+
+    if (data.success) {
+      chatMessages.innerHTML += `<p><strong>AstroBot:</strong> ${data.answer.replace(/\n/g, '<br>')}</p>`;
+    } else {
+      chatMessages.innerHTML += `<p style="color:red;"><strong>Error:</strong> ${data.error}</p>`;
+    }
+
+    chatMessages.scrollTop = chatMessages.scrollHeight; // Auto scroll
+  } catch (err) {
+    chatMessages.innerHTML += `<p style="color:red;"><strong>Error:</strong> No se pudo conectar con el servidor.</p>`;
+  }
+}
+</script>
+
+
+</body>
+</html>

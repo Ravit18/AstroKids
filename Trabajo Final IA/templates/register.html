@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Crear Cuenta</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: #f0f2f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .register-container {
+      background: white;
+      padding: 40px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 400px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+    }
+
+    input[type="email"],
+    input[type="password"],
+    input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 16px;
+      appearance: none; 
+      -webkit-appearance: none;
+      -moz-appearance: none;
+    }
+    .input-group select {
+      width: 50%;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+      appearance: none; 
+      -webkit-appearance: none;
+      -moz-appearance: none;
+}
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #1877f2;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #166fe5;
+    }
+
+    .login-link {
+      text-align: center;
+      margin-top: 20px;
+      color: #1877f2;
+      text-decoration: none;
+      display: block;
+    }
+
+    .login-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="register-container">
+    <h2>Crear Cuenta</h2>
+    <div class="input-group">
+      <input type="text" id="nickname" placeholder="Usuario" required />
+    </div>
+    <div class="input-group">
+      <input type="email" id="email" placeholder="Correo electrónico" required />
+    </div>
+    <div class="input-group">
+      <input type="password" id="password" placeholder="Contraseña" required />
+    </div>
+    <div class="input-group">
+      <input type="password" id="confirm-password" placeholder="Confirmar contraseña" required />
+    </div>
+    <div class="input-group">
+    <label for="rol">Selecciona tu Rol:</label>
+    <select id="rol" name="rol" required>
+        <option value="" disabled selected>-- Seleccionar Rol --</option>
+        <option value="Nino">Niño</option>
+        <option value="Maestro">Maestro</option>
+        <option value="Padre">Padre</option>
+        <option value="Admin">Admin</option>
+        
+    </select>
+</div>
+    <button id="btn-register">Crear cuenta</button>
+    <a href="/" class="login-link">¿Ya tienes cuenta? Inicia sesión</a>
+  </div>
+
+  <script>
+  document.getElementById('btn-register').addEventListener('click', (e) => {
+    e.preventDefault(); // ← Evita comportamiento por defecto (aunque no haya <form>)
+    const nickname = document.getElementById('nickname').value;
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirm-password').value;
+    const rol = document.getElementById('rol').value;
+    if (!rol){
+      alert('Seleccione un rol');
+    }
+
+    if (nickname.length < 3) {
+      alert('El nombre de Usuario tiene que ser de almenos 3 digitos');
+      return;
+    }
+    if (!email || !email.includes('@')) {
+      alert('Por favor ingresa un correo válido.');
+      return;
+    }
+    if (password.length < 6) {
+      alert('La contraseña debe tener al menos 6 caracteres.');
+      return;
+    }
+    if (password !== confirmPassword) {
+      alert('Las contraseñas no coinciden.');
+      return;
+    }
+
+    fetch('/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password,nickname,rol
+       })
+    })
+    .then(res => {
+      if (!res.ok) {
+        throw new Error(`HTTP error! status: ${res.status}`);
+      }
+      return res.json();
+    })
+    .then(data => {
+      if (data.success) {
+        alert('¡Cuenta creada con éxito! Ahora puedes iniciar sesión.');
+        window.location.href = '/';
+      } else {
+        alert('Error: ' + (data.error || 'No se pudo crear la cuenta.'));
+      }
+    })
+    .catch(err => {
+      console.error('Error en registro:', err);
+      alert('Error de conexión con el servidor.');
+    });
+  });
+</script>
+</body>
+</html>
